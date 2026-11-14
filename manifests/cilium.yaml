@@ -7,7 +7,7 @@ spec:
   failurePolicy: abort
   bootstrap: true
   targetNamespace: kube-system
-  version: 1.19.3
+  version: 1.20.4
   chart: cilium
   repo: https://helm.cilium.io/
   valuesContent: |-
