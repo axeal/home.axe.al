@@ -3,8 +3,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: alertmanagerconfigs.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -409,7 +409,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -583,6 +583,8 @@ spec:
                           authUsername:
                             minLength: 1
                             type: string
+                          forceImplicitTLS:
+                            type: boolean
                           from:
                             minLength: 1
                             type: string
@@ -615,6 +617,16 @@ spec:
                           text:
                             minLength: 1
                             type: string
+                          threading:
+                            properties:
+                              threadByDate:
+                                enum:
+                                - Daily
+                                - None
+                                type: string
+                            required:
+                            - threadByDate
+                            type: object
                           tlsConfig:
                             properties:
                               ca:
@@ -954,7 +966,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -1346,7 +1358,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -1778,7 +1790,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -2223,7 +2235,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -2665,7 +2677,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -3135,7 +3147,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -3644,7 +3656,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -3778,6 +3790,9 @@ spec:
                             type: string
                           linkNames:
                             type: boolean
+                          messageText:
+                            minLength: 1
+                            type: string
                           mrkdwnIn:
                             items:
                               minLength: 1
@@ -3805,6 +3820,8 @@ spec:
                             type: string
                           titleLink:
                             type: string
+                          updateMessage:
+                            type: boolean
                           username:
                             minLength: 1
                             type: string
@@ -4058,7 +4075,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -4206,6 +4223,9 @@ spec:
                                 - key
                                 type: object
                                 x-kubernetes-map-type: atomic
+                              externalId:
+                                minLength: 1
+                                type: string
                               profile:
                                 type: string
                               region:
@@ -4228,6 +4248,9 @@ spec:
                               useFIPSSTSEndpoint:
                                 type: boolean
                             type: object
+                            x-kubernetes-validations:
+                            - message: externalId can only be used when roleArn is specified
+                              rule: '!has(self.externalId) || has(self.roleArn)'
                           subject:
                             minLength: 1
                             type: string
@@ -4237,6 +4260,8 @@ spec:
                           topicARN:
                             minLength: 1
                             type: string
+                          useAWSHTTPClient:
+                            type: boolean
                         type: object
                       type: array
                       x-kubernetes-list-type: atomic
@@ -4504,7 +4529,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -4921,7 +4946,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -5309,7 +5334,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -5444,6 +5469,9 @@ spec:
                         required:
                         - roomID
                         type: object
+                        x-kubernetes-validations:
+                        - message: httpConfig.authorization or httpConfig.bearerTokenSecret is required
+                          rule: has(self.httpConfig) && (has(self.httpConfig.authorization) || has(self.httpConfig.bearerTokenSecret))
                       type: array
                       x-kubernetes-list-type: atomic
                     webhookConfigs:
@@ -5687,7 +5715,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -5816,6 +5844,9 @@ spec:
                             format: int32
                             minimum: 0
                             type: integer
+                          payload:
+                            minLength: 1
+                            type: string
                           sendResolved:
                             type: boolean
                           timeout:
@@ -6102,7 +6133,7 @@ spec:
                                         type: string
                                     type: object
                                   tokenUrl:
-                                    minLength: 1
+                                    pattern: ^(http|https)://.+$
                                     type: string
                                 required:
                                 - clientId
@@ -6276,6 +6307,22 @@ spec:
                     minLength: 1
                     pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                     type: string
+                  labels:
+                    items:
+                      properties:
+                        key:
+                          minLength: 1
+                          type: string
+                        value:
+                          type: string
+                      required:
+                      - key
+                      - value
+                      type: object
+                    type: array
+                    x-kubernetes-list-map-keys:
+                    - key
+                    x-kubernetes-list-type: map
                   matchers:
                     items:
                       properties:
@@ -6394,8 +6441,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: alertmanagers.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -6900,6 +6947,12 @@ spec:
                         x-kubernetes-list-type: atomic
                     type: object
                 type: object
+              alertmanagerConfigFileSystemMode:
+                enum:
+                - AllowAll
+                - FromAlertmanagerConfigMatcherStrategy
+                - DenyAll
+                type: string
               alertmanagerConfigMatcherStrategy:
                 properties:
                   type:
@@ -7204,7 +7257,7 @@ spec:
                                     type: string
                                 type: object
                               tokenUrl:
-                                minLength: 1
+                                pattern: ^(http|https)://.+$
                                 type: string
                             required:
                             - clientId
@@ -7333,6 +7386,22 @@ spec:
                             pattern: ^(http|https)://.+$
                             type: string
                         type: object
+                      mattermost:
+                        properties:
+                          webhookURL:
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                default: ""
+                                type: string
+                              optional:
+                                type: boolean
+                            required:
+                            - key
+                            type: object
+                            x-kubernetes-map-type: atomic
+                        type: object
                       opsGenieApiKey:
                         properties:
                           key:
@@ -7442,6 +7511,8 @@ spec:
                             x-kubernetes-map-type: atomic
                           authUsername:
                             type: string
+                          forceImplicitTLS:
+                            type: boolean
                           from:
                             type: string
                           hello:
@@ -7558,7 +7629,26 @@ spec:
                           apiURL:
                             pattern: ^(http|https)://.+$
                             type: string
+                          botToken:
+                            properties:
+                              key:
+                                type: string
+                              name:
+                                default: ""
+                                type: string
+                              optional:
+                                type: boolean
+                            required:
+                            - key
+                            type: object
+                            x-kubernetes-map-type: atomic
+                          botTokenFile:
+                            minLength: 1
+                            type: string
                         type: object
+                        x-kubernetes-validations:
+                        - message: botToken and botTokenFile are mutually exclusive.
+                          rule: '!has(self.botToken) || !has(self.botTokenFile)'
                       victorops:
                         properties:
                           apiKey:
@@ -7652,6 +7742,9 @@ spec:
                 pattern: ^(0|(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                 type: string
               clusterLabel:
+                type: string
+              clusterPeerName:
+                minLength: 1
                 type: string
               clusterPeerTimeout:
                 pattern: ^(0|(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
@@ -7820,6 +7913,12 @@ spec:
                             x-kubernetes-map-type: atomic
                         type: object
                       clientAuthType:
+                        enum:
+                        - NoClientCert
+                        - RequestClientCert
+                        - RequireAnyClientCert
+                        - VerifyClientCertIfGiven
+                        - RequireAndVerifyClientCert
                         type: string
                       clientCAFile:
                         type: string
@@ -8024,6 +8123,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8084,6 +8185,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8128,6 +8231,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -8161,6 +8266,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -8235,6 +8342,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -8268,6 +8377,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -8459,6 +8570,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -8492,6 +8605,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -8553,6 +8668,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -8832,6 +8952,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8892,6 +9014,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -8936,6 +9060,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -8969,6 +9095,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -9043,6 +9171,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -9076,6 +9206,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -9267,6 +9399,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -9300,6 +9434,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -9361,6 +9497,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -9497,6 +9638,9 @@ spec:
                 type: string
               routePrefix:
                 type: string
+              schedulerName:
+                minLength: 1
+                type: string
               secrets:
                 items:
                   type: string
@@ -9595,6 +9739,9 @@ spec:
                     properties:
                       medium:
                         type: string
+                      mode:
+                        format: int32
+                        type: integer
                       sizeLimit:
                         anyOf:
                         - type: integer
@@ -9862,6 +10009,37 @@ spec:
                             x-kubernetes-list-type: map
                           currentVolumeAttributesClassName:
                             type: string
+                          healthStatus:
+                            properties:
+                              healthConditions:
+                                items:
+                                  properties:
+                                    message:
+                                      type: string
+                                    reason:
+                                      minLength: 1
+                                      type: string
+                                    status:
+                                      enum:
+                                      - DataLoss
+                                      - Degraded
+                                      - Inaccessible
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - reason
+                                  - status
+                                  type: object
+                                maxItems: 16
+                                type: array
+                                x-kubernetes-list-map-keys:
+                                - status
+                                - reason
+                                x-kubernetes-list-type: map
+                              lastTransitionTime:
+                                format: date-time
+                                type: string
+                            type: object
                           modifyVolumeStatus:
                             properties:
                               status:
@@ -9978,6 +10156,11 @@ spec:
               volumeMounts:
                 items:
                   properties:
+                    bindMountOptions:
+                      items:
+                        type: string
+                      type: array
+                      x-kubernetes-list-type: set
                     mountPath:
                       type: string
                     mountPropagation:
@@ -10094,6 +10277,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -10104,6 +10290,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -10144,6 +10333,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -10178,6 +10370,9 @@ spec:
                                 - resource
                                 type: object
                                 x-kubernetes-map-type: atomic
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - path
                             type: object
@@ -10188,6 +10383,9 @@ spec:
                       properties:
                         medium:
                           type: string
+                        mode:
+                          format: int32
+                          type: integer
                         sizeLimit:
                           anyOf:
                           - type: integer
@@ -10482,6 +10680,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         sources:
                           items:
                             properties:
@@ -10521,6 +10722,9 @@ spec:
                                     type: string
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -10536,6 +10740,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -10585,6 +10792,9 @@ spec:
                                           - resource
                                           type: object
                                           x-kubernetes-map-type: atomic
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - path
                                       type: object
@@ -10606,6 +10816,13 @@ spec:
                                     type: integer
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
+                                  userAnnotations:
+                                    additionalProperties:
+                                      type: string
+                                    type: object
                                 required:
                                 - keyType
                                 - signerName
@@ -10622,6 +10839,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -10644,6 +10864,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -10741,6 +10964,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -10751,6 +10977,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -10801,6 +11030,7 @@ spec:
                 properties:
                   getConcurrency:
                     format: int32
+                    minimum: 0
                     type: integer
                   httpConfig:
                     properties:
@@ -10829,6 +11059,7 @@ spec:
                     type: object
                   timeout:
                     format: int32
+                    minimum: 0
                     type: integer
                   tlsConfig:
                     properties:
@@ -10897,6 +11128,12 @@ spec:
                             x-kubernetes-map-type: atomic
                         type: object
                       clientAuthType:
+                        enum:
+                        - NoClientCert
+                        - RequestClientCert
+                        - RequireAnyClientCert
+                        - VerifyClientCertIfGiven
+                        - RequireAndVerifyClientCert
                         type: string
                       clientCAFile:
                         type: string
@@ -10991,8 +11228,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: podmonitors.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -11029,6 +11266,8 @@ spec:
                 type: string
               convertClassicHistogramsToNHCB:
                 type: boolean
+              extraScrapeMetrics:
+                type: boolean
               fallbackScrapeProtocol:
                 enum:
                 - PrometheusProto
@@ -11041,15 +11280,19 @@ spec:
                 type: string
               keepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               labelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               namespaceSelector:
                 properties:
@@ -11062,6 +11305,7 @@ spec:
                 type: object
               nativeHistogramBucketLimit:
                 format: int64
+                minimum: 0
                 type: integer
               nativeHistogramMinBucketFactor:
                 anyOf:
@@ -11176,6 +11420,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -11363,7 +11608,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -11439,6 +11684,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -11571,6 +11817,7 @@ spec:
                 type: array
               sampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
               scrapeClass:
                 minLength: 1
@@ -11623,6 +11870,7 @@ spec:
                 type: string
               targetLimit:
                 format: int64
+                minimum: 0
                 type: integer
             required:
             - selector
@@ -11705,8 +11953,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: probes.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -11797,6 +12045,8 @@ spec:
                 type: boolean
               enableHttp2:
                 type: boolean
+              extraScrapeMetrics:
+                type: boolean
               fallbackScrapeProtocol:
                 enum:
                 - PrometheusProto
@@ -11814,15 +12064,19 @@ spec:
                 type: string
               keepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               labelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               metricRelabelings:
                 items:
@@ -11855,6 +12109,7 @@ spec:
                       type: string
                     modulus:
                       format: int64
+                      minimum: 0
                       type: integer
                     regex:
                       type: string
@@ -11874,6 +12129,7 @@ spec:
                 type: string
               nativeHistogramBucketLimit:
                 format: int64
+                minimum: 0
                 type: integer
               nativeHistogramMinBucketFactor:
                 anyOf:
@@ -12051,7 +12307,7 @@ spec:
                         type: string
                     type: object
                   tokenUrl:
-                    minLength: 1
+                    pattern: ^(http|https)://.+$
                     type: string
                 required:
                 - clientId
@@ -12123,6 +12379,7 @@ spec:
                 type: object
               sampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
               scrapeClass:
                 minLength: 1
@@ -12147,6 +12404,7 @@ spec:
                 type: string
               targetLimit:
                 format: int64
+                minimum: 0
                 type: integer
               targets:
                 properties:
@@ -12192,6 +12450,7 @@ spec:
                               type: string
                             modulus:
                               format: int64
+                              minimum: 0
                               type: integer
                             regex:
                               type: string
@@ -12271,6 +12530,7 @@ spec:
                               type: string
                             modulus:
                               format: int64
+                              minimum: 0
                               type: integer
                             regex:
                               type: string
@@ -12463,8 +12723,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: prometheusagents.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -13340,6 +13600,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -13400,6 +13662,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -13444,6 +13708,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -13477,6 +13743,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -13551,6 +13819,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -13584,6 +13854,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -13775,6 +14047,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -13808,6 +14082,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -13869,6 +14145,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -13953,23 +14234,29 @@ spec:
                 type: string
               enforcedKeepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedLabelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedLabelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedLabelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedNamespaceLabel:
                 type: string
               enforcedSampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedTargetLimit:
                 format: int64
+                minimum: 0
                 type: integer
               excludedFromEnforcement:
                 items:
@@ -14003,6 +14290,8 @@ spec:
                 type: object
               externalUrl:
                 type: string
+              extraScrapeMetrics:
+                type: boolean
               hostAliases:
                 items:
                   properties:
@@ -14209,6 +14498,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -14269,6 +14560,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -14313,6 +14606,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -14346,6 +14641,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -14420,6 +14717,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -14453,6 +14752,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -14644,6 +14945,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -14677,6 +14980,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -14738,6 +15043,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -14768,15 +15078,19 @@ spec:
                 type: array
               keepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               labelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               listenLocal:
                 type: boolean
@@ -14835,6 +15149,10 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                   keepIdentifyingResourceAttributes:
+                    type: boolean
+                  labelNamePreserveMultipleUnderscores:
+                    type: boolean
+                  labelNameUnderscoreSanitization:
                     type: boolean
                   promoteAllResourceAttributes:
                     type: boolean
@@ -15324,7 +15642,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -15405,6 +15723,9 @@ spec:
                           - key
                           type: object
                           x-kubernetes-map-type: atomic
+                        externalId:
+                          minLength: 1
+                          type: string
                         profile:
                           type: string
                         region:
@@ -15427,6 +15748,9 @@ spec:
                         useFIPSSTSEndpoint:
                           type: boolean
                       type: object
+                      x-kubernetes-validations:
+                      - message: externalId can only be used when roleArn is specified
+                        rule: '!has(self.externalId) || has(self.roleArn)'
                     tlsConfig:
                       properties:
                         ca:
@@ -15526,7 +15850,7 @@ spec:
                           type: string
                       type: object
                     url:
-                      minLength: 1
+                      pattern: ^(http|https)://.+$
                       type: string
                     writeRelabelConfigs:
                       items:
@@ -15559,6 +15883,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -15636,7 +15961,11 @@ spec:
                 type: object
               sampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
+              schedulerName:
+                minLength: 1
+                type: string
               scrapeClasses:
                 items:
                   properties:
@@ -15706,6 +16035,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -15755,6 +16085,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -16098,7 +16429,29 @@ spec:
               serviceName:
                 minLength: 1
                 type: string
+              shardingStrategy:
+                properties:
+                  mode:
+                    enum:
+                    - Address
+                    - Topology
+                    type: string
+                  topology:
+                    properties:
+                      externalLabelName:
+                        type: string
+                      values:
+                        items:
+                          type: string
+                        type: array
+                        x-kubernetes-list-type: atomic
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: topology can only be defined when mode is set to 'Topology'
+                  rule: '!has(self.topology) || (has(self.mode) && self.mode == ''Topology'')'
               shards:
+                default: 1
                 format: int32
                 type: integer
               storage:
@@ -16109,6 +16462,9 @@ spec:
                     properties:
                       medium:
                         type: string
+                      mode:
+                        format: int32
+                        type: integer
                       sizeLimit:
                         anyOf:
                         - type: integer
@@ -16376,6 +16732,37 @@ spec:
                             x-kubernetes-list-type: map
                           currentVolumeAttributesClassName:
                             type: string
+                          healthStatus:
+                            properties:
+                              healthConditions:
+                                items:
+                                  properties:
+                                    message:
+                                      type: string
+                                    reason:
+                                      minLength: 1
+                                      type: string
+                                    status:
+                                      enum:
+                                      - DataLoss
+                                      - Degraded
+                                      - Inaccessible
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - reason
+                                  - status
+                                  type: object
+                                maxItems: 16
+                                type: array
+                                x-kubernetes-list-map-keys:
+                                - status
+                                - reason
+                                x-kubernetes-list-type: map
+                              lastTransitionTime:
+                                format: date-time
+                                type: string
+                            type: object
                           modifyVolumeStatus:
                             properties:
                               status:
@@ -16392,6 +16779,7 @@ spec:
                 type: object
               targetLimit:
                 format: int64
+                minimum: 0
                 type: integer
               terminationGracePeriodSeconds:
                 format: int64
@@ -16607,9 +16995,23 @@ spec:
                 type: object
               tsdb:
                 properties:
+                  chunkEncoding:
+                    properties:
+                      floats:
+                        enum:
+                        - Xor
+                        - Xor2
+                        type: string
+                    type: object
                   outOfOrderTimeWindow:
                     pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                     type: string
+                  staleSeriesCompactionThreshold:
+                    anyOf:
+                    - type: integer
+                    - type: string
+                    pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                    x-kubernetes-int-or-string: true
                 type: object
               updateStrategy:
                 properties:
@@ -16637,6 +17039,11 @@ spec:
               volumeMounts:
                 items:
                   properties:
+                    bindMountOptions:
+                      items:
+                        type: string
+                      type: array
+                      x-kubernetes-list-type: set
                     mountPath:
                       type: string
                     mountPropagation:
@@ -16753,6 +17160,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -16763,6 +17173,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -16803,6 +17216,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -16837,6 +17253,9 @@ spec:
                                 - resource
                                 type: object
                                 x-kubernetes-map-type: atomic
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - path
                             type: object
@@ -16847,6 +17266,9 @@ spec:
                       properties:
                         medium:
                           type: string
+                        mode:
+                          format: int32
+                          type: integer
                         sizeLimit:
                           anyOf:
                           - type: integer
@@ -17141,6 +17563,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         sources:
                           items:
                             properties:
@@ -17180,6 +17605,9 @@ spec:
                                     type: string
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -17195,6 +17623,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -17244,6 +17675,9 @@ spec:
                                           - resource
                                           type: object
                                           x-kubernetes-map-type: atomic
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - path
                                       type: object
@@ -17265,6 +17699,13 @@ spec:
                                     type: integer
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
+                                  userAnnotations:
+                                    additionalProperties:
+                                      type: string
+                                    type: object
                                 required:
                                 - keyType
                                 - signerName
@@ -17281,6 +17722,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -17303,6 +17747,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -17400,6 +17847,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -17410,6 +17860,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -17558,6 +18011,12 @@ spec:
                             x-kubernetes-map-type: atomic
                         type: object
                       clientAuthType:
+                        enum:
+                        - NoClientCert
+                        - RequestClientCert
+                        - RequireAnyClientCert
+                        - VerifyClientCertIfGiven
+                        - RequireAndVerifyClientCert
                         type: string
                       clientCAFile:
                         type: string
@@ -17612,6 +18071,10 @@ spec:
               rule: '!(has(self.mode) && self.mode == ''DaemonSet'' && has(self.serviceMonitorNamespaceSelector))'
             - message: additionalScrapeConfigs cannot be set when mode is DaemonSet
               rule: '!(has(self.mode) && self.mode == ''DaemonSet'' && has(self.additionalScrapeConfigs))'
+            - message: shardingStrategy cannot be set when mode is DaemonSet
+              rule: '!(has(self.mode) && self.mode == ''DaemonSet'' && has(self.shardingStrategy))'
+            - message: shards must be greater than or equal to the number of topology values when sharding strategy mode is Topology
+              rule: '!has(self.shardingStrategy) || !has(self.shardingStrategy.mode) || self.shardingStrategy.mode != ''Topology'' || !has(self.shardingStrategy.topology) || !has(self.shardingStrategy.topology.values) || self.shardingStrategy.topology.values.size() == 0 || (has(self.shards) ? self.shards : 1) >= self.shardingStrategy.topology.values.size()'
           status:
             properties:
               availableReplicas:
@@ -17706,8 +18169,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: prometheuses.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -18283,6 +18746,7 @@ spec:
                                 type: string
                               modulus:
                                 format: int64
+                                minimum: 0
                                 type: integer
                               regex:
                                 type: string
@@ -18426,6 +18890,7 @@ spec:
                                 type: string
                               modulus:
                                 format: int64
+                                minimum: 0
                                 type: integer
                               regex:
                                 type: string
@@ -18463,6 +18928,9 @@ spec:
                               - key
                               type: object
                               x-kubernetes-map-type: atomic
+                            externalId:
+                              minLength: 1
+                              type: string
                             profile:
                               type: string
                             region:
@@ -18485,6 +18953,9 @@ spec:
                             useFIPSSTSEndpoint:
                               type: boolean
                           type: object
+                          x-kubernetes-validations:
+                          - message: externalId can only be used when roleArn is specified
+                            rule: '!has(self.externalId) || has(self.roleArn)'
                         timeout:
                           pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                           type: string
@@ -18960,6 +19431,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -19020,6 +19493,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -19064,6 +19539,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -19097,6 +19574,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -19171,6 +19650,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -19204,6 +19685,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -19395,6 +19878,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -19428,6 +19913,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -19489,6 +19976,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -19577,23 +20069,29 @@ spec:
                 type: string
               enforcedKeepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedLabelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedLabelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedLabelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedNamespaceLabel:
                 type: string
               enforcedSampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
               enforcedTargetLimit:
                 format: int64
+                minimum: 0
                 type: integer
               evaluationInterval:
                 default: 30s
@@ -19637,6 +20135,8 @@ spec:
                 type: object
               externalUrl:
                 type: string
+              extraScrapeMetrics:
+                type: boolean
               hostAliases:
                 items:
                   properties:
@@ -19843,6 +20343,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -19903,6 +20405,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -19947,6 +20451,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -19980,6 +20486,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -20054,6 +20562,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -20087,6 +20597,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -20278,6 +20790,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -20311,6 +20825,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -20372,6 +20888,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -20402,15 +20923,19 @@ spec:
                 type: array
               keepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               labelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               listenLocal:
                 type: boolean
@@ -20464,6 +20989,10 @@ spec:
                     type: array
                     x-kubernetes-list-type: set
                   keepIdentifyingResourceAttributes:
+                    type: boolean
+                  labelNamePreserveMultipleUnderscores:
+                    type: boolean
+                  labelNameUnderscoreSanitization:
                     type: boolean
                   promoteAllResourceAttributes:
                     type: boolean
@@ -20902,7 +21431,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -21040,6 +21569,7 @@ spec:
                           type: string
                       type: object
                     url:
+                      pattern: ^(http|https)://.+$
                       type: string
                   required:
                   - url
@@ -21363,7 +21893,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -21444,6 +21974,9 @@ spec:
                           - key
                           type: object
                           x-kubernetes-map-type: atomic
+                        externalId:
+                          minLength: 1
+                          type: string
                         profile:
                           type: string
                         region:
@@ -21466,6 +21999,9 @@ spec:
                         useFIPSSTSEndpoint:
                           type: boolean
                       type: object
+                      x-kubernetes-validations:
+                      - message: externalId can only be used when roleArn is specified
+                        rule: '!has(self.externalId) || has(self.roleArn)'
                     tlsConfig:
                       properties:
                         ca:
@@ -21565,7 +22101,7 @@ spec:
                           type: string
                       type: object
                     url:
-                      minLength: 1
+                      pattern: ^(http|https)://.+$
                       type: string
                     writeRelabelConfigs:
                       items:
@@ -21598,6 +22134,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -21667,6 +22204,12 @@ spec:
               retention:
                 pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                 type: string
+              retentionPercentage:
+                anyOf:
+                - type: integer
+                - type: string
+                pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                x-kubernetes-int-or-string: true
               retentionSize:
                 pattern: (^0|([0-9]*[.])?[0-9]+((K|M|G|T|E|P)i?)?B)$
                 type: string
@@ -21748,7 +22291,11 @@ spec:
                 type: object
               sampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
+              schedulerName:
+                minLength: 1
+                type: string
               scrapeClasses:
                 items:
                   properties:
@@ -21818,6 +22365,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -21867,6 +22415,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -22228,7 +22777,29 @@ spec:
                     - Delete
                     type: string
                 type: object
+              shardingStrategy:
+                properties:
+                  mode:
+                    enum:
+                    - Address
+                    - Topology
+                    type: string
+                  topology:
+                    properties:
+                      externalLabelName:
+                        type: string
+                      values:
+                        items:
+                          type: string
+                        type: array
+                        x-kubernetes-list-type: atomic
+                    type: object
+                type: object
+                x-kubernetes-validations:
+                - message: topology can only be defined when mode is set to 'Topology'
+                  rule: '!has(self.topology) || (has(self.mode) && self.mode == ''Topology'')'
               shards:
+                default: 1
                 format: int32
                 type: integer
               storage:
@@ -22239,6 +22810,9 @@ spec:
                     properties:
                       medium:
                         type: string
+                      mode:
+                        format: int32
+                        type: integer
                       sizeLimit:
                         anyOf:
                         - type: integer
@@ -22506,6 +23080,37 @@ spec:
                             x-kubernetes-list-type: map
                           currentVolumeAttributesClassName:
                             type: string
+                          healthStatus:
+                            properties:
+                              healthConditions:
+                                items:
+                                  properties:
+                                    message:
+                                      type: string
+                                    reason:
+                                      minLength: 1
+                                      type: string
+                                    status:
+                                      enum:
+                                      - DataLoss
+                                      - Degraded
+                                      - Inaccessible
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - reason
+                                  - status
+                                  type: object
+                                maxItems: 16
+                                type: array
+                                x-kubernetes-list-map-keys:
+                                - status
+                                - reason
+                                x-kubernetes-list-type: map
+                              lastTransitionTime:
+                                format: date-time
+                                type: string
+                            type: object
                           modifyVolumeStatus:
                             properties:
                               status:
@@ -22524,6 +23129,7 @@ spec:
                 type: string
               targetLimit:
                 format: int64
+                minimum: 0
                 type: integer
               terminationGracePeriodSeconds:
                 format: int64
@@ -22621,6 +23227,18 @@ spec:
                         type: object
                       certFile:
                         type: string
+                      cipherSuites:
+                        items:
+                          type: string
+                        minItems: 1
+                        type: array
+                        x-kubernetes-list-type: set
+                      curves:
+                        items:
+                          type: string
+                        minItems: 1
+                        type: array
+                        x-kubernetes-list-type: set
                       insecureSkipVerify:
                         type: boolean
                       keyFile:
@@ -22752,6 +23370,11 @@ spec:
                   volumeMounts:
                     items:
                       properties:
+                        bindMountOptions:
+                          items:
+                            type: string
+                          type: array
+                          x-kubernetes-list-type: set
                         mountPath:
                           type: string
                         mountPropagation:
@@ -22982,9 +23605,23 @@ spec:
                 type: object
               tsdb:
                 properties:
+                  chunkEncoding:
+                    properties:
+                      floats:
+                        enum:
+                        - Xor
+                        - Xor2
+                        type: string
+                    type: object
                   outOfOrderTimeWindow:
                     pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                     type: string
+                  staleSeriesCompactionThreshold:
+                    anyOf:
+                    - type: integer
+                    - type: string
+                    pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                    x-kubernetes-int-or-string: true
                 type: object
               updateStrategy:
                 properties:
@@ -23012,6 +23649,11 @@ spec:
               volumeMounts:
                 items:
                   properties:
+                    bindMountOptions:
+                      items:
+                        type: string
+                      type: array
+                      x-kubernetes-list-type: set
                     mountPath:
                       type: string
                     mountPropagation:
@@ -23128,6 +23770,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -23138,6 +23783,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -23178,6 +23826,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -23212,6 +23863,9 @@ spec:
                                 - resource
                                 type: object
                                 x-kubernetes-map-type: atomic
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - path
                             type: object
@@ -23222,6 +23876,9 @@ spec:
                       properties:
                         medium:
                           type: string
+                        mode:
+                          format: int32
+                          type: integer
                         sizeLimit:
                           anyOf:
                           - type: integer
@@ -23516,6 +24173,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         sources:
                           items:
                             properties:
@@ -23555,6 +24215,9 @@ spec:
                                     type: string
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -23570,6 +24233,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -23619,6 +24285,9 @@ spec:
                                           - resource
                                           type: object
                                           x-kubernetes-map-type: atomic
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - path
                                       type: object
@@ -23640,6 +24309,13 @@ spec:
                                     type: integer
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
+                                  userAnnotations:
+                                    additionalProperties:
+                                      type: string
+                                    type: object
                                 required:
                                 - keyType
                                 - signerName
@@ -23656,6 +24332,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -23678,6 +24357,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -23775,6 +24457,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -23785,6 +24470,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -23933,6 +24621,12 @@ spec:
                             x-kubernetes-map-type: atomic
                         type: object
                       clientAuthType:
+                        enum:
+                        - NoClientCert
+                        - RequestClientCert
+                        - RequireAnyClientCert
+                        - VerifyClientCertIfGiven
+                        - RequireAndVerifyClientCert
                         type: string
                       clientCAFile:
                         type: string
@@ -23964,6 +24658,9 @@ spec:
                     type: object
                 type: object
             type: object
+            x-kubernetes-validations:
+            - message: shards must be greater than or equal to the number of topology values when sharding strategy mode is Topology
+              rule: '!has(self.shardingStrategy) || !has(self.shardingStrategy.mode) || self.shardingStrategy.mode != ''Topology'' || !has(self.shardingStrategy.topology) || !has(self.shardingStrategy.topology.values) || self.shardingStrategy.topology.values.size() == 0 || (has(self.shards) ? self.shards : 1) >= self.shardingStrategy.topology.values.size()'
           status:
             properties:
               availableReplicas:
@@ -24058,8 +24755,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: prometheusrules.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -24224,8 +24921,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: scrapeconfigs.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -24278,6 +24975,7 @@ spec:
                       - OAuth
                       - ManagedIdentity
                       - SDK
+                      - WorkloadIdentity
                       type: string
                     authorization:
                       properties:
@@ -24521,7 +25219,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -24758,6 +25456,9 @@ spec:
                       type: string
                     followRedirects:
                       type: boolean
+                    healthFilter:
+                      minLength: 1
+                      type: string
                     namespace:
                       minLength: 1
                       type: string
@@ -24938,7 +25639,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -24989,6 +25690,7 @@ spec:
                       type: string
                     services:
                       items:
+                        minLength: 1
                         type: string
                       type: array
                       x-kubernetes-list-type: set
@@ -24997,6 +25699,7 @@ spec:
                       type: string
                     tags:
                       items:
+                        minLength: 1
                         type: string
                       type: array
                       x-kubernetes-list-type: set
@@ -25308,7 +26011,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -25525,6 +26228,7 @@ spec:
                       items:
                         properties:
                           name:
+                            minLength: 1
                             type: string
                           values:
                             items:
@@ -25544,7 +26248,7 @@ spec:
                     followRedirects:
                       type: boolean
                     host:
-                      minLength: 1
+                      pattern: ^[a-zA-Z][a-zA-Z0-9+.-]*://.+$
                       type: string
                     hostNetworkingHost:
                       minLength: 1
@@ -25723,7 +26427,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -25913,6 +26617,7 @@ spec:
                       items:
                         properties:
                           name:
+                            minLength: 1
                             type: string
                           values:
                             items:
@@ -26106,7 +26811,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -26269,6 +26974,7 @@ spec:
                       items:
                         properties:
                           name:
+                            minLength: 1
                             type: string
                           values:
                             items:
@@ -26663,7 +27369,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -26697,8 +27403,7 @@ spec:
                       pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                       type: string
                     server:
-                      minLength: 1
-                      pattern: ^http(s)?://.+$
+                      pattern: ^https?://.+$
                       type: string
                     tlsConfig:
                       properties:
@@ -26796,6 +27501,8 @@ spec:
                   - server
                   type: object
                 type: array
+              extraScrapeMetrics:
+                type: boolean
               fallbackScrapeProtocol:
                 enum:
                 - PrometheusProto
@@ -27078,7 +27785,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -27118,9 +27825,7 @@ spec:
                       type: string
                     role:
                       enum:
-                      - hcloud
                       - Hcloud
-                      - robot
                       - Robot
                       type: string
                     tlsConfig:
@@ -27449,7 +28154,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -27575,8 +28280,7 @@ spec:
                           type: string
                       type: object
                     url:
-                      minLength: 1
-                      pattern: ^http(s)?://.+$
+                      pattern: ^https?://.+$
                       type: string
                   required:
                   - url
@@ -27782,7 +28486,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -27922,6 +28626,7 @@ spec:
                 type: string
               keepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               kubernetesSDConfigs:
                 items:
@@ -27989,6 +28694,7 @@ spec:
                       properties:
                         names:
                           items:
+                            minLength: 1
                             type: string
                           type: array
                           x-kubernetes-list-type: set
@@ -28167,7 +28873,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -28559,7 +29265,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -28693,12 +29399,15 @@ spec:
                 type: array
               labelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               lightSailSDConfigs:
                 items:
@@ -28942,7 +29651,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -28984,6 +29693,7 @@ spec:
                       minLength: 1
                       type: string
                     roleARN:
+                      minLength: 1
                       type: string
                     secretKey:
                       properties:
@@ -29289,7 +29999,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -29458,6 +30168,7 @@ spec:
                       type: string
                     modulus:
                       format: int64
+                      minimum: 0
                       type: integer
                     regex:
                       type: string
@@ -29491,6 +30202,7 @@ spec:
                 type: string
               nativeHistogramBucketLimit:
                 format: int64
+                minimum: 0
                 type: integer
               nativeHistogramMinBucketFactor:
                 anyOf:
@@ -29557,6 +30269,7 @@ spec:
                     followRedirects:
                       type: boolean
                     namespace:
+                      minLength: 1
                       type: string
                     noProxy:
                       type: string
@@ -29730,7 +30443,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -29764,11 +30477,13 @@ spec:
                       pattern: ^(0|(([0-9]+)y)?(([0-9]+)w)?(([0-9]+)d)?(([0-9]+)h)?(([0-9]+)m)?(([0-9]+)s)?(([0-9]+)ms)?)$
                       type: string
                     region:
-                      type: string
-                    server:
                       minLength: 1
                       type: string
+                    server:
+                      pattern: ^https?://.+$
+                      type: string
                     tagSeparator:
+                      minLength: 1
                       type: string
                     tlsConfig:
                       properties:
@@ -30036,7 +30751,7 @@ spec:
                         type: string
                     type: object
                   tokenUrl:
-                    minLength: 1
+                    pattern: ^(http|https)://.+$
                     type: string
                 required:
                 - clientId
@@ -30049,6 +30764,7 @@ spec:
                     allTenants:
                       type: boolean
                     applicationCredentialId:
+                      minLength: 1
                       type: string
                     applicationCredentialName:
                       minLength: 1
@@ -30069,11 +30785,8 @@ spec:
                     availability:
                       enum:
                       - Public
-                      - public
                       - Admin
-                      - admin
                       - Internal
-                      - internal
                       type: string
                     domainID:
                       minLength: 1
@@ -30082,7 +30795,7 @@ spec:
                       minLength: 1
                       type: string
                     identityEndpoint:
-                      pattern: ^http(s)?:\/\/.+$
+                      pattern: ^https?://.+$
                       type: string
                     password:
                       properties:
@@ -30531,7 +31244,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -30665,8 +31378,7 @@ spec:
                           type: string
                       type: object
                     url:
-                      minLength: 1
-                      pattern: ^http(s)?://.+$
+                      pattern: ^https?://.+$
                       type: string
                   required:
                   - query
@@ -30704,6 +31416,7 @@ spec:
                       type: string
                     modulus:
                       format: int64
+                      minimum: 0
                       type: integer
                     regex:
                       type: string
@@ -30722,6 +31435,7 @@ spec:
                 type: array
               sampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
               scalewaySDConfigs:
                 items:
@@ -30730,7 +31444,7 @@ spec:
                       minLength: 1
                       type: string
                     apiURL:
-                      pattern: ^http(s)?://.+$
+                      pattern: ^https?://.+$
                       type: string
                     enableHTTP2:
                       type: boolean
@@ -30944,6 +31658,7 @@ spec:
                       x-kubernetes-map-type: atomic
                     targets:
                       items:
+                        minLength: 1
                         type: string
                       minItems: 1
                       type: array
@@ -30954,6 +31669,7 @@ spec:
                 type: array
               targetLimit:
                 format: int64
+                minimum: 0
                 type: integer
               tlsConfig:
                 properties:
@@ -31050,6 +31766,9 @@ spec:
               trackTimestampsStaleness:
                 type: boolean
             type: object
+            x-kubernetes-validations:
+            - message: at most one of basicAuth, authorization, or oauth2 can be configured
+              rule: '[has(self.basicAuth), has(self.authorization), has(self.oauth2)].filter(x, x).size() <= 1'
           status:
             properties:
               bindings:
@@ -31128,8 +31847,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: servicemonitors.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -31275,6 +31994,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -31462,7 +32182,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -31533,6 +32253,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -31665,6 +32386,8 @@ spec:
                       type: boolean
                   type: object
                 type: array
+              extraScrapeMetrics:
+                type: boolean
               fallbackScrapeProtocol:
                 enum:
                 - PrometheusProto
@@ -31677,15 +32400,19 @@ spec:
                 type: string
               keepDroppedTargets:
                 format: int64
+                minimum: 0
                 type: integer
               labelLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelNameLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               labelValueLengthLimit:
                 format: int64
+                minimum: 0
                 type: integer
               namespaceSelector:
                 properties:
@@ -31698,6 +32425,7 @@ spec:
                 type: object
               nativeHistogramBucketLimit:
                 format: int64
+                minimum: 0
                 type: integer
               nativeHistogramMinBucketFactor:
                 anyOf:
@@ -31711,6 +32439,7 @@ spec:
                 type: array
               sampleLimit:
                 format: int64
+                minimum: 0
                 type: integer
               scrapeClass:
                 minLength: 1
@@ -31772,6 +32501,7 @@ spec:
                 type: array
               targetLimit:
                 format: int64
+                minimum: 0
                 type: integer
             required:
             - endpoints
@@ -31855,8 +32585,8 @@ apiVersion: apiextensions.k8s.io/v1
 kind: CustomResourceDefinition
 metadata:
   annotations:
-    controller-gen.kubebuilder.io/version: v0.19.0
-    operator.prometheus.io/version: 0.89.0
+    controller-gen.kubebuilder.io/version: v0.23.0
+    operator.prometheus.io/version: 0.95.2
   name: thanosrulers.monitoring.coreos.com
 spec:
   group: monitoring.coreos.com
@@ -32560,6 +33290,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -32620,6 +33352,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -32664,6 +33398,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -32697,6 +33433,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -32771,6 +33509,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -32804,6 +33544,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -32995,6 +33737,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -33028,6 +33772,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -33089,6 +33835,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -33260,6 +34011,18 @@ spec:
                     type: object
                   certFile:
                     type: string
+                  cipherSuites:
+                    items:
+                      type: string
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
+                  curves:
+                    items:
+                      type: string
+                    minItems: 1
+                    type: array
+                    x-kubernetes-list-type: set
                   insecureSkipVerify:
                     type: boolean
                   keyFile:
@@ -33496,6 +34259,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -33556,6 +34321,8 @@ spec:
                                   - type: integer
                                   - type: string
                                   x-kubernetes-int-or-string: true
+                                protocol:
+                                  type: string
                                 scheme:
                                   type: string
                               required:
@@ -33600,6 +34367,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -33633,6 +34402,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -33707,6 +34478,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -33740,6 +34513,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -33931,6 +34706,8 @@ spec:
                           type: integer
                         grpc:
                           properties:
+                            mode:
+                              type: string
                             port:
                               format: int32
                               type: integer
@@ -33964,6 +34741,8 @@ spec:
                               - type: integer
                               - type: string
                               x-kubernetes-int-or-string: true
+                            protocol:
+                              type: string
                             scheme:
                               type: string
                           required:
@@ -34025,6 +34804,11 @@ spec:
                     volumeMounts:
                       items:
                         properties:
+                          bindMountOptions:
+                            items:
+                              type: string
+                            type: array
+                            x-kubernetes-list-type: set
                           mountPath:
                             type: string
                           mountPropagation:
@@ -34468,7 +35252,7 @@ spec:
                               type: string
                           type: object
                         tokenUrl:
-                          minLength: 1
+                          pattern: ^(http|https)://.+$
                           type: string
                       required:
                       - clientId
@@ -34549,6 +35333,9 @@ spec:
                           - key
                           type: object
                           x-kubernetes-map-type: atomic
+                        externalId:
+                          minLength: 1
+                          type: string
                         profile:
                           type: string
                         region:
@@ -34571,6 +35358,9 @@ spec:
                         useFIPSSTSEndpoint:
                           type: boolean
                       type: object
+                      x-kubernetes-validations:
+                      - message: externalId can only be used when roleArn is specified
+                        rule: '!has(self.externalId) || has(self.roleArn)'
                     tlsConfig:
                       properties:
                         ca:
@@ -34670,7 +35460,7 @@ spec:
                           type: string
                       type: object
                     url:
-                      minLength: 1
+                      pattern: ^(http|https)://.+$
                       type: string
                     writeRelabelConfigs:
                       items:
@@ -34703,6 +35493,7 @@ spec:
                             type: string
                           modulus:
                             format: int64
+                            minimum: 0
                             type: integer
                           regex:
                             type: string
@@ -34832,6 +35623,9 @@ spec:
                     type: object
                 type: object
                 x-kubernetes-map-type: atomic
+              schedulerName:
+                minLength: 1
+                type: string
               securityContext:
                 properties:
                   appArmorProfile:
@@ -34924,6 +35718,9 @@ spec:
                     properties:
                       medium:
                         type: string
+                      mode:
+                        format: int32
+                        type: integer
                       sizeLimit:
                         anyOf:
                         - type: integer
@@ -35191,6 +35988,37 @@ spec:
                             x-kubernetes-list-type: map
                           currentVolumeAttributesClassName:
                             type: string
+                          healthStatus:
+                            properties:
+                              healthConditions:
+                                items:
+                                  properties:
+                                    message:
+                                      type: string
+                                    reason:
+                                      minLength: 1
+                                      type: string
+                                    status:
+                                      enum:
+                                      - DataLoss
+                                      - Degraded
+                                      - Inaccessible
+                                      minLength: 1
+                                      type: string
+                                  required:
+                                  - reason
+                                  - status
+                                  type: object
+                                maxItems: 16
+                                type: array
+                                x-kubernetes-list-map-keys:
+                                - status
+                                - reason
+                                x-kubernetes-list-type: map
+                              lastTransitionTime:
+                                format: date-time
+                                type: string
+                            type: object
                           modifyVolumeStatus:
                             properties:
                               status:
@@ -35320,6 +36148,11 @@ spec:
               volumeMounts:
                 items:
                   properties:
+                    bindMountOptions:
+                      items:
+                        type: string
+                      type: array
+                      x-kubernetes-list-type: set
                     mountPath:
                       type: string
                     mountPropagation:
@@ -35436,6 +36269,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -35446,6 +36282,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -35486,6 +36325,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -35520,6 +36362,9 @@ spec:
                                 - resource
                                 type: object
                                 x-kubernetes-map-type: atomic
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - path
                             type: object
@@ -35530,6 +36375,9 @@ spec:
                       properties:
                         medium:
                           type: string
+                        mode:
+                          format: int32
+                          type: integer
                         sizeLimit:
                           anyOf:
                           - type: integer
@@ -35824,6 +36672,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         sources:
                           items:
                             properties:
@@ -35863,6 +36714,9 @@ spec:
                                     type: string
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -35878,6 +36732,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -35927,6 +36784,9 @@ spec:
                                           - resource
                                           type: object
                                           x-kubernetes-map-type: atomic
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - path
                                       type: object
@@ -35948,6 +36808,13 @@ spec:
                                     type: integer
                                   signerName:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
+                                  userAnnotations:
+                                    additionalProperties:
+                                      type: string
+                                    type: object
                                 required:
                                 - keyType
                                 - signerName
@@ -35964,6 +36831,9 @@ spec:
                                           type: integer
                                         path:
                                           type: string
+                                        user:
+                                          format: int64
+                                          type: integer
                                       required:
                                       - key
                                       - path
@@ -35986,6 +36856,9 @@ spec:
                                     type: integer
                                   path:
                                     type: string
+                                  user:
+                                    format: int64
+                                    type: integer
                                 required:
                                 - path
                                 type: object
@@ -36083,6 +36956,9 @@ spec:
                         defaultMode:
                           format: int32
                           type: integer
+                        defaultUser:
+                          format: int64
+                          type: integer
                         items:
                           items:
                             properties:
@@ -36093,6 +36969,9 @@ spec:
                                 type: integer
                               path:
                                 type: string
+                              user:
+                                format: int64
+                                type: integer
                             required:
                             - key
                             - path
@@ -36233,6 +37112,12 @@ spec:
                             x-kubernetes-map-type: atomic
                         type: object
                       clientAuthType:
+                        enum:
+                        - NoClientCert
+                        - RequestClientCert
+                        - RequireAnyClientCert
+                        - VerifyClientCertIfGiven
+                        - RequireAndVerifyClientCert
                         type: string
                       clientCAFile:
                         type: string
