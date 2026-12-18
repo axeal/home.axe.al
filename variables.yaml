@@ -19,7 +19,6 @@ server_config_yaml: |
   supervisor-metrics: true
   enable-pprof: true
 extra_manifests:
-  - manifests/cilium.yaml
   - manifests/flux.yaml
 registries_config_yaml: |
   # https://docs.k3s.io/installation/registry-mirror#enabling-registry-mirroring

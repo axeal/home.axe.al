@@ -5,6 +5,7 @@ Provision my home lab with K3s using the [k3s-ansible](https://github.com/k3s-io
 1. Run --check `ansible-playbook -i inventory.yaml cluster.yaml --check --become`
 1. Run `ansible-playbook -i inventory.yaml cluster.yaml --become`
 1. Apply [external-secrets](https://github.com/external-secrets/external-secrets/blob/main/deploy/crds/bundle.yaml), [cert-manager](https://github.com/cert-manager/cert-manager/releases/) and [prometheus](https://github.com/prometheus-operator/prometheus-operator/releases) CRDs.
+1. Install [Cilium Helm Chart](https://docs.cilium.io/en/stable/installation/k8s-install-helm/#install-cilium), values per [axeal/manifests](https://github.com/axeal/manifests/blob/master/clusters/home.axe.al/infrastructure/cilium/helm-release.yaml).
 1. Create `ClusterSecretStore`:
     ```
     apiVersion: external-secrets.io/v1
